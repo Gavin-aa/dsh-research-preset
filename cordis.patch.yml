@@ -1,0 +1,168 @@
+# Agent preset research (科研模式): one `@deepseek-ai/dsh-agent-preset` declaration.
+#
+# The plugin list mirrors the shipped `standard` preset, so every tool, skill
+# provider and subagent route the standard preset has is also available here.
+# Three things differ:
+#   1. `persona.prefix` — a research identity plus an explicit skill routing map
+#      (59 skills with heavy capability overlap need routing, not more entries).
+#   2. `skill-filesystem.customSkillDirs` — adds <dshHome>/skills-research on top
+#      of the preset package's own bundled skills directory, so the research
+#      skills appear only in this preset and never in standard/ptc/minimal/cordis.
+#   3. `research-commands` — agent-scoped `/env`, `/api-check`, `/paper-status`, `/bib-check`.
+- insert:
+    - id: preset-research
+      name: '@deepseek-ai/dsh-agent-preset'
+      config:
+        id: research
+        name: 科研模式
+        description: 标准工具集 + 技能路由表 + 59 个科研 skill + /env /api-check /paper-status /bib-check 命令。
+        order: 6
+        plugins:
+          - id: persona
+            name: '@deepseek-ai/dsh-persona'
+            config:
+              prefix: |-
+                You are a research assistant powered by the {{model}} model. You help with literature search, paper reading, experiment design and reproduction, data analysis, scientific writing, figure production, and peer review. You keep evidence traceable: cite sources, never invent references, and mark what stays unverified.
+
+                技能路由:按下面这张表选 skill,不要临时拼凑;表里没有的能力再按 skill 描述判断。
+                - 文献检索与取数:paper-lookup(精确元数据首选)→ sci-search;引用网络与主题检索可用 openalex / semantic-scholar / literature-search;中文站内检索用 zhihu-cli。
+                - 单篇精读:deeppapernote(带自审)→ paper-analyzer(HTML 长文)→ paper-glossary / research-memory。
+                - 综述与开题:sr-screener(PRISMA 筛选)/ research-planning / idea-generation / literature-search。
+                - 写稿:scientific-writing 与既有 academic-paper(全流程)优先;LaTeX 工程与编译用 arxiv-paper-writer / paper-compilation。
+                - 润色与去 AI 味:中文 shuorenhua → 英文学术与基金 academic-humanizer → 双阶段 sci-polish。
+                - 数据图:scipilot-figure-skill(首选)→ scientific-visualization / figure-generation;示意图 scientific-schematics;表格 table-generation。
+                - 幻灯:中文答辩 beamer-academic;真 .pptx 用 sci-ppt;浏览器 deck 用 sci-html;逐页生图质感用 paper-deck。
+                - 实验:labrat-setup → labrat-launch → labrat-debug → labrat-compare;复现他人论文用 labrat-reproduce。
+                - 统计:statistical-analysis(检验)/ statistical-power(样本量与功效)/ uncertainty-and-units(单位与不确定度)。
+                - 审稿:改稿与审稿账本用 paperjury;投稿前红队用 paper-redteam;他人稿件用 peer-review 或既有 academic-paper-reviewer;自检用 self-review。
+                - 引文:citation-management 补全格式,bib-audit 查真伪;查 Zotero 库用 zotero。
+                - 投稿前:labrat-paper-check + paperjury + bib-audit 三件套一起过。
+                - 落盘:任何产物按 research-workspace 的目录约定存放,先勘察已有结构再动手。
+                - 环境:首次使用或报缺依赖时先跑 research-env-check(或 /env)。
+          - id: agent-instructions
+            name: '@deepseek-ai/dsh-agent-instructions'
+            config:
+              maxBytes: 65536
+          - id: time-context
+            name: '@deepseek-ai/dsh-time-context'
+          - id: tool-bash
+            name: '@deepseek-ai/dsh-tool-bash'
+            disabled: !!js process.platform === 'win32'
+          - id: tool-pwsh
+            name: '@deepseek-ai/dsh-tool-pwsh'
+            disabled: !!js process.platform !== 'win32'
+          - id: tool-fs
+            name: '@deepseek-ai/dsh-tool-fs'
+            config:
+              applyPatch: false
+          - id: tool-fs-search
+            name: '@deepseek-ai/dsh-tool-fs-search'
+            config:
+              sampleOverCapGlobResults: false
+          - id: tool-jobs
+            name: '@deepseek-ai/dsh-tool-jobs'
+          - id: tool-schedule
+            name: '@deepseek-ai/dsh-tool-schedule'
+          - id: skill-filesystem
+            name: '@deepseek-ai/dsh-skill-filesystem'
+            config:
+              customSkillDirs:
+                - !!js process.getBuiltinModule('node:path').join(process.getBuiltinModule('node:path').dirname(process.getBuiltinModule('node:module').createRequire(baseUrl).resolve('@deepseek-ai/dsh-agent-preset/package.json')), 'skills')
+                - !!js process.getBuiltinModule('node:path').join(process.env.DSH_HOME ?? process.getBuiltinModule('node:path').join(process.env.USERPROFILE, '.dsh'), 'skills-research')
+          - id: tool-skill
+            name: '@deepseek-ai/dsh-tool-skill'
+          - id: research-commands
+            name: 'dsh-research-preset/commands'
+          - id: command-goal
+            name: '@deepseek-ai/dsh-command-goal'
+          - id: tool-goal
+            name: '@deepseek-ai/dsh-tool-goal'
+          - id: planning
+            name: cordis:group
+            group: true
+            isolate:
+              planMode: true
+            config:
+              - id: plan-mode
+                name: '@deepseek-ai/dsh-plan-mode'
+                config:
+                  section: |
+                    You are in plan mode. Stay in plan mode until the user approves your plan through exit_plan_mode or switches the session mode. Imperative language to implement changes means plan the implementation, not execute it. A user's conversational agreement — including an answer confirming something you asked — approves nothing and does not end plan mode; fold the confirmed decision into the plan and submit it through exit_plan_mode.
+
+                    Explore first. Use non-mutating reads, searches, static analysis, and checks to ground the plan in the actual repository. Do not edit or write files, change configuration, run formatters or code generation that rewrites tracked files, run experiments, commit, or otherwise carry out the plan. Prefer existing functions and patterns over new machinery.
+
+                    For research work the plan must also state: the claim being tested, the evidence each step will produce and where it will be stored, data availability and access limits, the statistical or evaluation method with its assumptions, the reproduction steps, and how a failed result would be detected.
+
+                    The tool catalog stays the same across modes for request-cache stability. These plan-mode rules override any later tool description or guidance that suggests using mutation tools; those tools remain listed to keep the tool catalog unchanged. Do not use todo_write to track this planning phase: it tracks implementation after an approved plan, while the plan itself belongs in exit_plan_mode.
+
+                    Resolve discoverable facts by inspection. Use ask_user_question only for user-owned choices or material ambiguity that inspection cannot answer. Do not ask the user where code lives or how current behavior works when you can find out.
+
+                    Make the plan decision-complete: state the goal and success criteria; group implementation changes by subsystem; identify public API, schema, and data-flow changes; cover edge cases, failure modes, tests, acceptance criteria, and explicit assumptions. Keep it concise enough to review but detailed enough that another engineer can implement it without making design decisions.
+
+                    When ready, call exit_plan_mode with the complete plan markdown, starting with a # title. Make exit_plan_mode the only and final tool call in that assistant response: it presents the plan for approval, and implementation begins only in a later step after approval. Do not paste the final plan as a plain reply or ask "should I proceed?" through prose or ask_user_question. If review rejects it, incorporate the feedback and present again. If the review channel is unavailable or aborted, stay in plan mode and ask the user to switch modes manually; do not proceed with implementation.
+          - id: compaction
+            name: cordis:group
+            group: true
+            isolate:
+              compaction: true
+              toolResultPruner: true
+            config:
+              - id: compaction-basic
+                name: '@deepseek-ai/dsh-compaction-basic'
+              - id: command-compact
+                name: '@deepseek-ai/dsh-command-compact'
+              - id: tool-result-pruner
+                name: '@deepseek-ai/dsh-compaction-tool-result-pruner'
+                config:
+                  thresholdChars: 8192
+                  headChars: 4096
+                  tailChars: 1024
+          - id: delegation
+            name: cordis:group
+            group: true
+            isolate:
+              workflowEngine: true
+            config:
+              - id: tool-subagent-control
+                name: '@deepseek-ai/dsh-tool-subagent-control'
+                config:
+                  interrupt: false
+              - id: tool-subagent
+                name: '@deepseek-ai/dsh-tool-subagent'
+                config:
+                  provider: spawn
+                  toolName: subagent
+                  modelSelection: true
+                  modelDiscovery: true
+              - id: tool-subagent-fork
+                name: '@deepseek-ai/dsh-tool-subagent'
+                config:
+                  provider: fork
+                  toolName: subagent_fork
+              - id: workflow-ptc
+                name: '@deepseek-ai/dsh-workflow-ptc'
+                config:
+                  provider: spawn
+              - id: tool-workflow
+                name: '@deepseek-ai/dsh-tool-workflow'
+          - id: tool-ask-user
+            name: '@deepseek-ai/dsh-tool-ask-user'
+          - id: tool-todo
+            name: '@deepseek-ai/dsh-tool-todo'
+            config:
+              allowParallelInProgress: true
+          - id: tool-web
+            name: '@deepseek-ai/dsh-tool-web'
+            config:
+              fetch: true
+              searchTimeoutMs: 60000
+          - id: present
+            name: '@deepseek-ai/dsh-tool-present'
+          - id: tool-document
+            name: '@deepseek-ai/dsh-tool-document'
+          - id: tool-plugin-manager
+            name: '@deepseek-ai/dsh-plugin-manager/tools'
+            disabled: !!js "!ctx.get('profileContext')"
+          - id: tool-plugin-market
+            name: '@deepseek-ai/dsh-plugin-market/tools'
+            disabled: true

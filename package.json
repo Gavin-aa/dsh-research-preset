@@ -1,0 +1,35 @@
+{
+  "name": "dsh-research-preset",
+  "version": "1.1.0",
+  "engines": {
+    "dsh": ">=0.3.0-rc.1 <0.4.0-0"
+  },
+  "private": true,
+  "type": "module",
+  "description": "科研模式 (Research) agent preset: the standard tool set, a skill routing map, 59 research skills, and three research slash commands.",
+  "exports": {
+    "./commands": "./lib/commands.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "cordis.patch.yml",
+    "manifest.json",
+    "lib",
+    "scripts",
+    "locale/*.json",
+    "icon.svg",
+    "README.md"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Gavin-aa/dsh-research-preset.git"
+  },
+  "homepage": "https://github.com/Gavin-aa/dsh-research-preset#readme",
+  "license": "MIT"
+}

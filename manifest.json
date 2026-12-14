@@ -1,0 +1,83 @@
+{
+  "version": 1,
+  "skillsRoot": "~/.dsh/skills-research",
+  "source": {
+    "article": "https://zhuanlan.zhihu.com/p/2107214342529865658",
+    "original": "https://jia.baoyu2023.top/archives/ke-yan-skill-cong-hang-dao-la-chun-zhu-guan",
+    "tiers": ["夯爆了", "顶级", "人上人"],
+    "note": "夯爆了 + 顶级 全量(按缺口取舍),人上人 只补缺口(bib-audit / claude-zotero-skills / beamer-academic)。commit 为 null 表示 2026-12-04 首次批量安装时用的是浅克隆且未记录 SHA,下一次 sync-skills.mjs 会补齐。"
+  },
+  "skills": [
+    { "name": "deeppapernote", "repo": "https://github.com/917Dhj/DeepPaperNote", "path": "skills/deeppapernote", "tier": "夯爆了", "stars": 1376, "commit": null },
+    { "name": "organize-wiki", "repo": "https://github.com/917Dhj/DeepPaperNote", "path": "skills/organize-wiki", "tier": "夯爆了", "stars": 1376, "commit": null },
+    { "name": "paper-glossary", "repo": "https://github.com/917Dhj/DeepPaperNote", "path": "skills/paper-glossary", "tier": "夯爆了", "stars": 1376, "commit": null },
+    { "name": "research-memory", "repo": "https://github.com/917Dhj/DeepPaperNote", "path": "skills/research-memory", "tier": "夯爆了", "stars": 1376, "commit": null },
+
+    { "name": "paper-analyzer", "repo": "https://github.com/zsyggg/paper-craft-skills", "path": "skills/paper-analyzer", "tier": "夯爆了", "stars": 1497, "commit": null },
+    { "name": "paper-comic", "repo": "https://github.com/zsyggg/paper-craft-skills", "path": "skills/paper-comic", "tier": "夯爆了", "stars": 1497, "commit": null },
+    { "name": "paper-deck", "repo": "https://github.com/zsyggg/paper-craft-skills", "path": "skills/paper-deck", "tier": "夯爆了", "stars": 1497, "commit": null },
+
+    { "name": "sr-screener", "repo": "https://github.com/Imbad0202/academic-research-skills", "path": "sr-screener", "tier": "夯爆了", "stars": 57388, "commit": null },
+
+    { "name": "scientific-writing", "repo": "https://github.com/K-Dense-AI/scientific-agent-skills", "path": "skills/scientific-writing", "tier": "夯爆了", "stars": 57632, "commit": null },
+    { "name": "scientific-critical-thinking", "repo": "https://github.com/K-Dense-AI/scientific-agent-skills", "path": "skills/scientific-critical-thinking", "tier": "夯爆了", "stars": 57632, "commit": null },
+    { "name": "scientific-brainstorming", "repo": "https://github.com/K-Dense-AI/scientific-agent-skills", "path": "skills/scientific-brainstorming", "tier": "夯爆了", "stars": 57632, "commit": null },
+    { "name": "scientific-visualization", "repo": "https://github.com/K-Dense-AI/scientific-agent-skills", "path": "skills/scientific-visualization", "tier": "夯爆了", "stars": 57632, "commit": null },
+    { "name": "scientific-schematics", "repo": "https://github.com/K-Dense-AI/scientific-agent-skills", "path": "skills/scientific-schematics", "tier": "夯爆了", "stars": 57632, "commit": null },
+    { "name": "statistical-analysis", "repo": "https://github.com/K-Dense-AI/scientific-agent-skills", "path": "skills/statistical-analysis", "tier": "夯爆了", "stars": 57632, "commit": null },
+    { "name": "experimental-design", "repo": "https://github.com/K-Dense-AI/scientific-agent-skills", "path": "skills/experimental-design", "tier": "夯爆了", "stars": 57632, "commit": null },
+    { "name": "hypothesis-generation", "repo": "https://github.com/K-Dense-AI/scientific-agent-skills", "path": "skills/hypothesis-generation", "tier": "夯爆了", "stars": 57632, "commit": null },
+    { "name": "peer-review", "repo": "https://github.com/K-Dense-AI/scientific-agent-skills", "path": "skills/peer-review", "tier": "夯爆了", "stars": 57632, "commit": null },
+    { "name": "citation-management", "repo": "https://github.com/K-Dense-AI/scientific-agent-skills", "path": "skills/citation-management", "tier": "夯爆了", "stars": 57632, "commit": null },
+    { "name": "paper-lookup", "repo": "https://github.com/K-Dense-AI/scientific-agent-skills", "path": "skills/paper-lookup", "tier": "夯爆了", "stars": 57632, "commit": null },
+    { "name": "research-grants", "repo": "https://github.com/K-Dense-AI/scientific-agent-skills", "path": "skills/research-grants", "tier": "夯爆了", "stars": 57632, "commit": null },
+    { "name": "statistical-power", "repo": "https://github.com/K-Dense-AI/scientific-agent-skills", "path": "skills/statistical-power", "tier": "夯爆了", "stars": 57632, "commit": "4c84072e38c381581b8217a314211d24cc20a4d3" },
+    { "name": "uncertainty-and-units", "repo": "https://github.com/K-Dense-AI/scientific-agent-skills", "path": "skills/uncertainty-and-units", "tier": "夯爆了", "stars": 57632, "commit": "4c84072e38c381581b8217a314211d24cc20a4d3" },
+    { "name": "scholar-evaluation", "repo": "https://github.com/K-Dense-AI/scientific-agent-skills", "path": "skills/scholar-evaluation", "tier": "夯爆了", "stars": 57632, "commit": "4c84072e38c381581b8217a314211d24cc20a4d3" },
+
+    { "name": "sci-search", "repo": "https://github.com/ShZhao27208/Aut_Sci_Write", "path": "skills/sci-search", "tier": "顶级", "stars": 220, "commit": null },
+    { "name": "sci-download", "repo": "https://github.com/ShZhao27208/Aut_Sci_Write", "path": "skills/sci-download", "tier": "顶级", "stars": 220, "commit": null },
+    { "name": "sci-extract", "repo": "https://github.com/ShZhao27208/Aut_Sci_Write", "path": "skills/sci-extract", "tier": "顶级", "stars": 220, "commit": null },
+    { "name": "sci-figure", "repo": "https://github.com/ShZhao27208/Aut_Sci_Write", "path": "skills/sci-figure", "tier": "顶级", "stars": 220, "commit": null },
+    { "name": "sci-html", "repo": "https://github.com/ShZhao27208/Aut_Sci_Write", "path": "skills/sci-html", "tier": "顶级", "stars": 220, "commit": null },
+    { "name": "sci-polish", "repo": "https://github.com/ShZhao27208/Aut_Sci_Write", "path": "skills/sci-polish", "tier": "顶级", "stars": 220, "commit": null },
+    { "name": "sci-ppt", "repo": "https://github.com/ShZhao27208/Aut_Sci_Write", "path": "skills/sci-ppt", "tier": "顶级", "stars": 220, "commit": null },
+    { "name": "sci-review", "repo": "https://github.com/ShZhao27208/Aut_Sci_Write", "path": "skills/sci-review", "tier": "顶级", "stars": 220, "commit": null },
+    { "name": "sci-zotero", "repo": "https://github.com/ShZhao27208/Aut_Sci_Write", "path": "skills/sci-zotero", "tier": "顶级", "stars": 220, "commit": null },
+
+    { "name": "academic-humanizer", "repo": "https://github.com/AIScientists-Dev/academic-humanizer", "path": ".", "tier": "顶级", "stars": 5475, "commit": null },
+
+    { "name": "scipilot-figure-skill", "repo": "https://github.com/Haojae/scipilot-figure-skill", "path": ".", "tier": "顶级", "stars": 2851, "commit": null },
+
+    { "name": "labrat-setup", "repo": "https://github.com/fcakyon/labrat", "path": "plugin/skills/setup", "tier": "顶级", "stars": 466, "commit": null },
+    { "name": "labrat-reproduce", "repo": "https://github.com/fcakyon/labrat", "path": "plugin/skills/reproduce", "tier": "顶级", "stars": 466, "commit": null },
+    { "name": "labrat-launch", "repo": "https://github.com/fcakyon/labrat", "path": "plugin/skills/launch", "tier": "顶级", "stars": 466, "commit": null },
+    { "name": "labrat-debug", "repo": "https://github.com/fcakyon/labrat", "path": "plugin/skills/debug", "tier": "顶级", "stars": 466, "commit": null },
+    { "name": "labrat-compare", "repo": "https://github.com/fcakyon/labrat", "path": "plugin/skills/compare", "tier": "顶级", "stars": 466, "commit": null },
+    { "name": "labrat-paper-check", "repo": "https://github.com/fcakyon/labrat", "path": "plugin/skills/paper-check", "tier": "顶级", "stars": 466, "commit": null },
+
+    { "name": "arxiv-paper-writer", "repo": "https://github.com/appautomaton/latex-arxiv-SKILL", "path": ".codex/skills/arxiv-paper-writer", "tier": "顶级", "stars": 487, "commit": null },
+    { "name": "latex-rhythm-refiner", "repo": "https://github.com/appautomaton/latex-arxiv-SKILL", "path": ".codex/skills/latex-rhythm-refiner", "tier": "顶级", "stars": 487, "commit": null },
+
+    { "name": "literature-search", "repo": "https://github.com/lingzhi227/agent-research-skills", "path": "skills/literature-search", "tier": "顶级", "stars": 469, "commit": null },
+    { "name": "idea-generation", "repo": "https://github.com/lingzhi227/agent-research-skills", "path": "skills/idea-generation", "tier": "顶级", "stars": 469, "commit": null },
+    { "name": "research-planning", "repo": "https://github.com/lingzhi227/agent-research-skills", "path": "skills/research-planning", "tier": "顶级", "stars": 469, "commit": null },
+    { "name": "paper-compilation", "repo": "https://github.com/lingzhi227/agent-research-skills", "path": "skills/paper-compilation", "tier": "顶级", "stars": 469, "commit": null },
+    { "name": "self-review", "repo": "https://github.com/lingzhi227/agent-research-skills", "path": "skills/self-review", "tier": "顶级", "stars": 469, "commit": null },
+    { "name": "rebuttal-writing", "repo": "https://github.com/lingzhi227/agent-research-skills", "path": "skills/rebuttal-writing", "tier": "顶级", "stars": 469, "commit": null },
+    { "name": "figure-generation", "repo": "https://github.com/lingzhi227/agent-research-skills", "path": "skills/figure-generation", "tier": "顶级", "stars": 469, "commit": null },
+    { "name": "slide-generation", "repo": "https://github.com/lingzhi227/agent-research-skills", "path": "skills/slide-generation", "tier": "顶级", "stars": 469, "commit": null },
+    { "name": "table-generation", "repo": "https://github.com/lingzhi227/agent-research-skills", "path": "skills/table-generation", "tier": "顶级", "stars": 469, "commit": null },
+
+    { "name": "paperjury", "repo": "https://github.com/Spark-To-Paper-Skills/paperjury", "path": ".", "tier": "顶级", "stars": 1222, "commit": null },
+    { "name": "paper-redteam", "repo": "https://github.com/xf686/Meet-Reviewer-2", "path": "skills/paper-redteam", "tier": "顶级", "stars": 48, "commit": null },
+
+    { "name": "bib-audit", "repo": "https://github.com/yilunzhao/bib-audit", "path": ".", "tier": "人上人", "stars": 7, "commit": null },
+    { "name": "zotero", "repo": "https://github.com/dougwyu/claude-zotero-skills", "path": "zotero-skill.md", "tier": "人上人", "stars": 48, "commit": "2e71c5790483578b105a15afffdf231f19bbc5b0" },
+    { "name": "zotero-notes-import", "repo": "https://github.com/dougwyu/claude-zotero-skills", "path": "zotero-notes-import.md", "tier": "人上人", "stars": 48, "commit": "2e71c5790483578b105a15afffdf231f19bbc5b0" },
+    { "name": "beamer-academic", "repo": "https://github.com/Faust-Donf/beamer-academic", "path": ".", "tier": "人上人", "stars": 338, "commit": "788e125b0eb2e84b01a97819b443f0bd3ceaa836" },
+
+    { "name": "research-workspace", "repo": null, "path": null, "tier": "local", "stars": null, "commit": null, "note": "本预设自建:科研工作区目录约定" },
+    { "name": "research-env-check", "repo": null, "path": null, "tier": "local", "stars": null, "commit": null, "note": "本预设自建:环境依赖自检(含 scripts/probe.mjs)" }
+  ]
+}

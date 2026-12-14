@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Research mode",
+    "description": "An agent preset for scientific work: the standard tool set plus a routed map of 59 research skills, three agent-scoped commands (/env, /paper-status, /bib-check), and a reproducible skill manifest.",
+    "detail": "README.md"
+  }
+}

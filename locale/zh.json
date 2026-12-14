@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "科研模式",
+    "description": "面向科研的智能体预设：标准工具集之上加一张 59 个科研 skill 的路由表、三个预设内专属命令（/env、/paper-status、/bib-check），以及可复现的 skill 清单。",
+    "detail": "README.md"
+  }
+}

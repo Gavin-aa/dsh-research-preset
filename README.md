@@ -1,119 +1,78 @@
 # dsh-research-preset — 科研模式
 
-DSH bundle declaring the **科研模式** agent preset (`id: research`, `order: 6`).
+**skill 装到几十个以后，agent 反而更不知道该用哪个**：技能目录每次请求都跟着发过去，候选越多、能力越重叠，它越容易随手挑一个不对的，或者干脆不挑、自己现编。
 
-- Tool set, subagent routes, compaction: same rows as the shipped `standard` preset.
-- Skill roots: the preset package's bundled skills (`dsh-doc`) **plus** `<dshHome>/skills-research` — 59 skills.
-- Persona carries an explicit **skill routing map** (14 routing lines) because 59 skills with heavy capability overlap route badly without one.
-- Three agent-scoped slash commands: `/env`, `/paper-status`, `/bib-check`.
-- `manifest.json` + `scripts/sync-skills.mjs` + `scripts/validate-skills.mjs` keep the set reproducible and verifiable.
+这个包给 DeepSeek Harness 加一个 agent 预设——**科研模式**（`id: research`）——做的事就一件：把科研活需要的 skill 收进一个根目录，再配一张**路由表**写进人物设定，让 agent 按「现在要干哪一步」去选，而不是在一堆长得差不多的描述里瞎猜。
 
-Other presets (`standard`, `ptc`, `minimal`, `cordis`) are untouched: the research skills are only visible
-inside a session started with 科研模式, because the extra directory is declared only in this preset's
-`skill-filesystem.customSkillDirs`.
+工具集、子代理路由、压缩设置与出厂 `standard` 预设完全一致，一个不多一个不少。三处不同：人物设定多了研究身份和路由表；技能根多挂一个 `<dshHome>/skills-research`；多四个预设内专属命令。别的预设（`standard` / `ptc` / `minimal` / `cordis`）一点不受影响——那个技能根只在本预设里声明，科研 skill 也只会出现在科研模式的会话里。
 
-## Slash commands
+## 装完你会得到
 
-| Command | What it does | Needs |
+- **59 个科研 skill**，一层目录一个（`<root>/<name>/SKILL.md`，官方 skill 提供方只认这个深度）。57 个来自 20 多个上游仓库，2 个是本预设自建（`research-workspace` 目录约定、`research-env-check` 环境自检）。全部记录在 `manifest.json` 里：仓库、上游路径、档位、star 数、pin 住的 commit。
+- **一张 14 行的路由表**：文献检索、单篇精读、综述开题、写稿、润色去 AI 味、数据图、幻灯、实验、统计、审稿、引文、投稿前、落盘、环境——每一步指向该用哪个 skill，链式的地方连顺序一起写（`labrat-setup → launch → debug → compare`）。
+- **四个命令**，只在这个预设的会话里存在，不会跟 `/compact`、`/goal` 撞名：
+
+| 命令 | 做什么 | 需要什么 |
 |---|---|---|
-| `/env` | runs `research-env-check/scripts/probe.mjs` through the Host and prints the readiness matrix | nothing |
-| `/api-check` | runs `api-probe.mjs`: 21 scholarly endpoints, verdicts computed from payload not status code | network, ~5 s |
-| `/paper-status [dir]` | inventories a workspace (`papers/`, `refs/`, `data/`, `figures/`, `drafts/`, `experiments/`, …) with file counts and sizes | nothing |
-| `/bib-check [path]` | queues a pre-submission citation audit (`bib-audit` + `citation-management`, writes `.research/bib-report.md`) as a normal agent task | `@deepseek-ai/dsh-llm` resolvable from the running install (degrades to an error message with a copy-paste fallback) |
+| `/env` | 跑 `research-env-check/scripts/probe.mjs`，打印环境就绪矩阵 | 无 |
+| `/api-check` | 探 21 个学术接口，判定看返回内容而不是 HTTP 状态码 | 网络，约 5 秒 |
+| `/paper-status [dir]` | 盘点一个科研工作区（`papers/` `refs/` `data/` `figures/` `drafts/`…），给文件数与体积 | 无 |
+| `/bib-check [path]` | 投稿前引文审计，写成 `.research/bib-report.md` | 能解析到 `@deepseek-ai/dsh-llm`（解析不到会给出可复制的降级提示） |
 
-They are registered by `lib/commands.js` via `ctx.commands.register()` inside the preset's agent scope, so
-they exist only in 科研模式 sessions and cannot collide with `/compact`, `/goal`, `/feedback`.
+## 安装
 
-## Where the skills live
-
-`<dshHome>/skills-research/<skill-name>/SKILL.md` — 59 bundles, 13.1 MB.
-
-`@deepseek-ai/dsh-skill-filesystem` discovers exactly one level deep (`<root>/<name>/SKILL.md`), so every
-skill is flattened into its own directory, the frontmatter `name` is rewritten to match the directory where
-they differed (`labrat` → `labrat-*`), and two flat upstream `.md` files were turned into directory bundles.
-
-## Provenance
-
-Source article: 《科研 Skill 从夯到拉》 (2026-11-20, 56 候选 / 32 实测)
-<https://zhuanlan.zhihu.com/p/2107214342529865658> · fuller original:
-<https://jia.baoyu2023.top/archives/ke-yan-skill-cong-hang-dao-la-chun-zhu-guan>
-Tier order: 🏆 夯爆了 > 🥇 顶级 > 🥈 人上人 > 🥉 NPC > 💀 拉完了. `manifest.json` is the machine-readable
-record (repo, upstream path, tier, stars, commit) — this table is the human summary.
-
-| Tier | Repo | Stars | Installed |
-|---|---|---|---|
-| 夯爆了 | 917Dhj/DeepPaperNote | 1,376 | 4: `deeppapernote`, `organize-wiki`, `paper-glossary`, `research-memory` |
-| 夯爆了 | zsyggg/paper-craft-skills | 1,497 | 3: `paper-analyzer`, `paper-comic`, `paper-deck` |
-| 夯爆了 | Imbad0202/academic-research-skills | 57,388 | only `sr-screener` — `academic-paper`, `academic-paper-reviewer`, `academic-pipeline`, `deep-research` are already in `~/.dsh/skills` |
-| 夯爆了 | K-Dense-AI/scientific-agent-skills | 57,632 | 15 of 177: writing/critical-thinking/brainstorming/visualization/schematics/statistical-analysis/statistical-power/experimental-design/hypothesis-generation/peer-review/citation-management/paper-lookup/research-grants/uncertainty-and-units/scholar-evaluation |
-| 顶级 | ShZhao27208/Aut_Sci_Write | 220 | all 9 `sci-*` |
-| 顶级 | AIScientists-Dev/academic-humanizer | 5,475 | `academic-humanizer` |
-| 顶级 | K-Dense-AI/claude-scientific-writer | 2,581 | **none** — 26 skills are the same K-Dense skills already installed above; its only extras (`docx`/`pdf`/`pptx`/`xlsx`) are covered by DSH's `office` skill |
-| 顶级 | Haojae/scipilot-figure-skill | 2,851 | `scipilot-figure-skill` |
-| 顶级 | fcakyon/labrat | 466 | 6 of 11: `labrat-setup/-reproduce/-launch/-debug/-compare/-paper-check` |
-| 顶级 | appautomaton/latex-arxiv-SKILL | 487 | 2 of 4: `arxiv-paper-writer`, `latex-rhythm-refiner` |
-| 顶级 | lingzhi227/agent-research-skills | 469 | 9 of 31 (search → planning → compile → self-review → rebuttal → figure/slide/table) |
-| 顶级 | Spark-To-Paper-Skills/paperjury | 1,222 | `paperjury` |
-| 顶级 | xf686/Meet-Reviewer-2 | 48 | `paper-redteam` |
-| 人上人 | yilunzhao/bib-audit | 7 | `bib-audit` — 破格补的缺口:投稿前查假文献/假 DOI |
-| 人上人 | dougwyu/claude-zotero-skills | 48 | `zotero`, `zotero-notes-import` — 补 Zotero 连接器缺口 |
-| 人上人 | Faust-Donf/beamer-academic | 338 | `beamer-academic` — 中文答辩 Beamer |
-| local | — | — | `research-workspace`, `research-env-check`(本预设自建) |
-
-### Deliberate omissions
-
-- The two giant suites ship 177 and 80 skills; installing them whole adds ~250 catalog entries that are
-  re-sent with every request. Only the research-core skills were taken — add more by appending to
-  `manifest.json` and running `scripts/sync-skills.mjs --only <name>`.
-- Skills whose name already exists in `~/.dsh/skills` are skipped rather than shadowed: the `custom` root
-  (rank 300) outranks the user root (rank 400), so a same-name copy would silently replace the user's own.
-- `claude-zotero-skills/manuscript-audit-skill.md` is not installed: it overlaps `labrat-paper-check` +
-  `paperjury` and hard-requires Claude Code (`uv run litmap`).
-- 🥈 人上人 and below are otherwise not installed (`claude-zotero-skills`'s third skill, `paper-plot-skills`,
-  `slr-prisma`, `beamer-skill`, …).
-
-## Scripts
-
-```bash
-node scripts/validate-skills.mjs            # discovery rules + catalog cost; exits 1 on any problem
-node scripts/validate-skills.mjs --also ~/.dsh/skills   # cross-root shadowing check
-node scripts/sync-skills.mjs --dry-run      # what would be re-fetched
-node scripts/sync-skills.mjs --only bib-audit
-node scripts/sync-skills.mjs                # refresh all, pin commit SHAs into manifest.json
+```powershell
+git clone https://github.com/Gavin-aa/dsh-research-preset
+cd dsh-research-preset
+node scripts/sync-skills.mjs          # 按 manifest 拉 skill 到 <dshHome>/skills-research
+node scripts/validate-skills.mjs      # 59/59 全过再往下走
 ```
 
-`validate-skills.mjs` encodes what the provider actually enforces: kebab-case `name`, `name` == directory,
-non-empty `description`, ≤500 chars (beyond that the catalog truncates mid-sentence), no cross-root
-collisions. Two upstream skills shipped invalid YAML frontmatter (`organize-wiki`, `paperjury`) and would
-have been dropped silently — that is what this script exists for.
+`sync-skills.mjs` 会为每个上游仓库建一个浅克隆缓存（`~/.dsh/.research-skill-cache`），按 `path` 把目录摊平复制到技能根，包内自带的两个 skill 直接从 `skills/` 复过去。它还会把每个上游实际用到的 commit 写回 `manifest.json`——下次同步就是可复现的。
 
-`commit: null` in `manifest.json` means the 2026-12-04 first batch was copied from a shallow clone whose SHA
-was not recorded; the next `sync-skills.mjs` run pins it.
+然后在 DSH 里 **插件 → 添加插件** 选这个目录，或者：
 
-## Caveats
+```
+plugin_manager  action=install_bundle  target=<克隆下来的目录>
+plugin_manager  action=set_bundle      target=dsh-research-preset  enabled=true
+```
 
-- **Environment (verified 2026-12-04)**: MiKTeX 25.12 (`pdflatex` 4.23, `bibtex`, `latexmk`, `xelatex` 4.16),
-  pandoc 3.14 and **Zotero 10.0.8** are installed. A real `pdflatex → bibtex → pdflatex ×2` cycle and an
-  `xelatex + ctex` Chinese document both compile clean. Zotero's local API is enabled
-  (`extensions.zotero.httpServer.localAPI.enabled`) and answers `200` on `127.0.0.1:23119/api/users/0/items`.
-  **PATH and new credentials only reach the agent after a DSH restart** — the Host process captured its
-  environment at launch, so `/env` keeps reporting MISS until you restart.
-- **The Zotero library is empty** (`items = 0`, API returns `[]`): import a `.bib`/RIS or drag PDFs in before
-  `zotero` / `bib-audit` / `sci-zotero` can do anything useful.
-- **Reading `zotero.sqlite` while Zotero runs**: a direct `mode=ro` open fails with `database is locked`;
-  use the local API, `immutable=1` (may be stale), or copy the db + `-wal` + `-shm` to a temp dir first.
-- **Chinese LaTeX needs xelatex + ctex**, not pdflatex; MiKTeX downloads CTAN packages on demand
-  (`[MPM]AutoInstall=1` is set).
-- **Credentials**: `OPENALEX_MAILTO` / `UNPAYWALL_EMAIL` / `CROSSREF_MAILTO` are set to the user's address
-  (Unpaywall went 422 → 200 once a real email replaced the placeholder). Still unset: `SEMANTIC_SCHOLAR_API_KEY`
-  (its `/paper/search` returns 429 without one; DOI lookups work), `WANDB_API_KEY`, `ZOTERO_API_KEY`.
-- **figshare's API is blocked from this network** (403 from a WAF page, browser UA does not help).
-- **Network flakiness is not an outage**: `api-probe.mjs` retries NET/TIMEOUT once and re-checks with the
-  system `curl`; `api.crossref.org` fails in Node's fetch while curl answers 200 / 1.26M records.
-- `zotero` / `zotero-notes-import` come from a Claude-Code-oriented repo: the `uv run litmap` semantic-search
-  path will not work in DSH, while the SQLite query and the Zotero Web-API note import do.
-- `labrat-setup` sets `disable-model-invocation: true`, so the model will not see it; it stays user-invocable.
-- Changing this preset only affects sessions started afterwards; the preset declares a plugin outside the
-  Host plugin list, so plugin-manager changes report `restart-required`.
-- Licenses: `zhihu-cli` (installed separately as a CLI + skill) is AGPL-3.0; ARS upstream is CC BY-NC 4.0.
-  Private self-use is fine; check before sharing this preset or its skill directory.
+**重启 DSH**，然后在预设下拉里选「科研模式」。改这个预设只影响此后新开的会话，已开的不会变。
+
+## skill 从哪来
+
+来源是一篇 2026-11 的横评《科研 Skill 从夯到拉》：56 个候选、32 个实测，最终只取 57 个进这套目录。摘要表（完整记录看 `manifest.json`）：
+
+| 档位 | 仓库 | 收了几个 |
+|---|---|---|
+| 🏆 夯爆了 | `917Dhj/DeepPaperNote` / `zsyggg/paper-craft-skills` / `Imbad0202/academic-research-skills` / `K-Dense-AI/scientific-agent-skills` | 4 / 3 / 1 / 15 |
+| 🥇 顶级 | `ShZhao27208/Aut_Sci_Write` / `AIScientists-Dev/academic-humanizer` / `Haojae/scipilot-figure-skill` / `fcakyon/labrat` / `appautomaton/latex-arxiv-SKILL` / `lingzhi227/agent-research-skills` / `Spark-To-Paper-Skills/paperjury` / `xf686/Meet-Reviewer-2` | 9 / 1 / 1 / 6 / 2 / 9 / 1 / 1 |
+| 🥈 人上人 | `yilunzhao/bib-audit` / `dougwyu/claude-zotero-skills` / `Faust-Donf/beamer-academic` | 1 / 2 / 1 |
+| 自建 | 本预设 | 2 |
+
+**上游 skill 本体不进这个仓库**：它们各有各的作者和许可（其中 `academic-research-skills` 上游是 CC BY-NC 4.0，`video-*` 类里有 PolyForm Noncommercial，本包不转分发授权不同的内容），而且 13 MB 的体积放进 git 只会让 clone 变慢、让许可责任变糊。这里放的是**清单 + 同步脚本**：你拉你自己那份，责任和授权都清楚。本仓库自身是 MIT。
+
+有意没装的：两个巨型套件（177 个、80 个 skill）只取了科研核心——全装会让技能目录再涨 250 条、每条都跟着每次请求发出去；和 `~/.dsh/skills` 里已有的同名 skill 会被跳过而不是覆盖（`custom` 根排在用户根前面，覆盖等于静默改掉你自己的）；`manuscript-audit-skill` 硬依赖 Claude Code 的 `uv run litmap`，在 DSH 里跑不通。
+
+## 边界
+
+- **环境是前提，不是插件的一部分**：LaTeX（MiKTeX 或 TeX Live，中文要 `xelatex` + `ctex`，不是 `pdflatex`）、pandoc、Zotero（本地 API 要开）都得你自己装。`/env` 就是查这个的，装完不用猜。
+- **Zotero 库是空的就等于没有**：import 一个 `.bib`/RIS 或拖 PDF 进去之后，`zotero`、`bib-audit` 才有东西可用。Zotero 正在运行时直接读 `zotero.sqlite` 会 `database is locked`，走本地 API。
+- **改 PATH、加新凭据之后要重启 DSH**：宿主进程启动时就抓住了自己的环境，`/env` 会一直报 MISS，直到你重启。
+- **`/api-check` 会把网络抖动当网络抖动**：单个接口失败会重试一次，再用系统 `curl` 复核一遍；`api.crossref.org` 在 Node 的 fetch 里失败、curl 却正常，这是已知现象，不代表接口挂了。
+- **skill 只认一层目录**，`<root>/<name>/SKILL.md`。深一层就发现不了，`validate-skills.mjs` 就是查这个（它还查 kebab-case、`name` 与目录名一致、描述非空且 ≤500 字符、跨根重名——两个上游 skill 的 YAML frontmatter 本来是错的，会被静默丢掉）。
+- **只有科研模式看得到这些 skill**。想让标准模式也用，得自己往 `~/.dsh/skills` 里放或者改这个预设。
+
+## 脚本
+
+```bash
+node scripts/validate-skills.mjs                      # 发现规则 + 目录开销，有问题退出 1
+node scripts/validate-skills.mjs --also ~/.dsh/skills # 跨根重名检查
+node scripts/sync-skills.mjs --dry-run                # 只看会做什么
+node scripts/sync-skills.mjs --only bib-audit         # 只同步一个
+node scripts/sync-skills.mjs --root <dir>             # 装到别处
+```
+
+## 许可
+
+MIT（本仓库）。上游 skill 的授权见 `manifest.json` 与各仓库；本包不转分发它们。

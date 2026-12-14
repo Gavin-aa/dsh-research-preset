@@ -80,6 +80,17 @@ function renameFrontmatter(file, name) {
   throw new Error(`${file}: no frontmatter name to rewrite`)
 }
 
+/** Copy a skill that ships inside this bundle (`skills/<name>`) instead of from an upstream repo. */
+function copyLocal(entry) {
+  const from = join(bundleRoot, 'skills', entry.name)
+  const to = join(root, entry.name)
+  if (!existsSync(from)) throw new Error(`bundled local skill missing: skills/${entry.name}`)
+  if (dryRun) return { action: 'would copy (bundled)', to }
+  if (existsSync(to)) rmSync(to, { recursive: true, force: true })
+  cpSync(from, to, { recursive: true })
+  return { action: 'copied (bundled)', to }
+}
+
 function copyEntry(entry) {
   const repoDir = prepareRepo(entry)
   const from = join(repoDir, entry.path)
@@ -104,12 +115,17 @@ function copyEntry(entry) {
   return { action: renamed ? 'copied + renamed frontmatter' : 'copied', to }
 }
 
+const isLocal = (entry) => typeof entry.repo !== 'string' || entry.repo.length === 0
 const targets = (manifest.skills ?? []).filter((entry) => {
-  if (only) return entry.name === only
-  return typeof entry.repo === 'string' && entry.repo.length > 0
+  if (only) return entry.name === only && !isLocal(entry)
+  return !isLocal(entry)
 })
-if (targets.length === 0) {
-  console.error(only ? `no manifest entry named "${only}"` : 'no syncable entries (all local)')
+const localTargets = (manifest.skills ?? []).filter((entry) => {
+  if (only) return entry.name === only && isLocal(entry)
+  return isLocal(entry)
+})
+if (targets.length === 0 && localTargets.length === 0) {
+  console.error(only ? `no manifest entry named "${only}"` : 'manifest.json lists no skills')
   process.exit(2)
 }
 
@@ -120,6 +136,19 @@ if (!dryRun && !pinOnly) mkdirSync(root, { recursive: true })
 
 let failures = 0
 let changed = 0
+
+// Entries with no `repo` are skills this package ships itself (`skills/<name>`): copy them
+// in too, so a fresh clone produces the whole catalog and not just the upstream part.
+for (const entry of localTargets) {
+  try {
+    const result = copyLocal(entry)
+    console.log(`ok   ${entry.name.padEnd(26)} ${result.action}`)
+  } catch (error) {
+    failures++
+    console.log(`FAIL ${entry.name}: ${error.message}`)
+  }
+}
+
 const byRepo = new Map()
 for (const entry of targets) {
   if (!byRepo.has(entry.repo)) byRepo.set(entry.repo, [])
